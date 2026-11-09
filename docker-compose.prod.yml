@@ -44,6 +44,8 @@ services:
       dockerfile: Dockerfile.prod
     container_name: casa_afeto_backend_prod
     restart: unless-stopped
+    volumes:
+      - ./uploads:/app/app/uploads
     environment:
       ENVIRONMENT: production
       DEBUG: "false"
