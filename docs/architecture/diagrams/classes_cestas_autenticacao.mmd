@@ -1,0 +1,62 @@
+%% UML de Classes — Modelos de Cestas e Autenticação
+%% Fonte: Modelos SQLAlchemy (branch ocr-chat-gpt, commit d5f3dfd)
+%% Domínios: Modelos de Cestas, Usuários, Tokens de Autenticação
+%% Sem métodos — apenas atributos conforme implementação
+
+classDiagram
+
+  class BasketTemplate {
+    +int id
+    +str name
+    +Decimal | None price
+    +str | None image_url
+    +bool active
+    +datetime created_at
+    +datetime updated_at
+    +list[BasketTemplateItem] items
+  }
+
+  class BasketTemplateItem {
+    +int id
+    +int template_id
+    +int product_id
+    +Decimal quantity
+    +BasketTemplate template
+    +Product product
+  }
+
+  class User {
+    +int id
+    +str email
+    +str password_hash
+    +str full_name
+    +str role
+    +bool is_active
+    +datetime created_at
+    +datetime updated_at
+  }
+
+  class RefreshToken {
+    +int id
+    +int user_id
+    +str token_hash
+    +datetime expires_at
+    +bool is_revoked
+    +datetime created_at
+  }
+
+  class PasswordResetToken {
+    +int id
+    +int user_id
+    +str token_hash
+    +datetime expires_at
+    +bool is_used
+    +datetime created_at
+  }
+
+  %% --- Relacionamentos ---
+
+  BasketTemplate "1" --> "N" BasketTemplateItem : items
+  BasketTemplateItem "N" --> "1" Product : product
+  User "1" ..> "N" RefreshToken : user_id (ref. lógica, sem FK)
+  User "1" ..> "N" PasswordResetToken : user_id (ref. lógica, sem FK)

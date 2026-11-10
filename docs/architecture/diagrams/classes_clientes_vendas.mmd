@@ -1,0 +1,153 @@
+%% UML de Classes — Clientes e Vendas
+%% Fonte: Modelos SQLAlchemy (branch ocr-chat-gpt, commit d5f3dfd)
+%% Domínios: Clientes, Datas Importantes, Vendas, Cestas, Pagamentos, Históricos
+%% Sem métodos — apenas atributos conforme implementação
+
+classDiagram
+
+  class Customer {
+    +int id
+    +str name
+    +str phone
+    +str | None email
+    +str | None notes
+    +str | None image_url
+    +str status
+    +datetime created_at
+    +datetime updated_at
+    +list[ImportantDate] important_dates
+  }
+
+  class ImportantDate {
+    +int id
+    +int customer_id
+    +str description
+    +bool recurring
+    +int | None day
+    +int | None month
+    +date | None date
+    +str status
+    +datetime created_at
+    +datetime updated_at
+    +Customer customer
+  }
+
+  class Sale {
+    +int id
+    +int customer_id
+    +str status
+    +Decimal total
+    +datetime created_at
+    +datetime updated_at
+    +Customer customer
+    +list[SaleBasket] baskets
+    +list[SaleReopenHistory] reopen_histories
+  }
+
+  class SaleBasket {
+    +int id
+    +int sale_id
+    +str name
+    +int | None origin_template_id
+    +Decimal price
+    +str | None recipient_name
+    +str | None delivery_address
+    +date | None delivery_date
+    +str | None delivery_time
+    +bool is_prepared
+    +bool is_delivered
+    +datetime created_at
+    +datetime updated_at
+    +Sale sale
+    +list[SaleBasketItem] items
+    +list[SaleCompositionHistory] composition_histories
+    +list[SaleDeliveryHistory] delivery_histories
+  }
+
+  class SaleBasketItem {
+    +int id
+    +int sale_basket_id
+    +int product_id
+    +Decimal quantity
+    +SaleBasket sale_basket
+    +Product product
+  }
+
+  class SaleCompositionHistory {
+    +int id
+    +int sale_basket_id
+    +list[dict] previous_items
+    +list[dict] new_items
+    +str operator_name
+    +datetime created_at
+    +SaleBasket sale_basket
+  }
+
+  class SaleReopenHistory {
+    +int id
+    +int sale_id
+    +str reason
+    +str operator_name
+    +datetime created_at
+    +Sale sale
+  }
+
+  class SaleDeliveryHistory {
+    +int id
+    +int sale_basket_id
+    +str operator_name
+    +datetime delivered_at
+    +SaleBasket sale_basket
+  }
+
+  class SaleStockReservation {
+    +int id
+    +int sale_id
+    +int product_id
+    +Decimal current_quantity
+    +Decimal reserved_quantity
+    +Decimal consumed_quantity
+    +str status
+    +datetime created_at
+    +datetime updated_at
+  }
+
+  class SaleCancellationInspection {
+    +int id
+    +int sale_id
+    +int product_id
+    +Decimal consumed_quantity
+    +Decimal inspected_quantity
+    +Decimal reusable_quantity
+    +str operator_name
+    +datetime | None inspected_at
+    +Decimal reintegrated_quantity
+    +int | None reintegrated_movement_id
+    +str status
+  }
+
+  class Payment {
+    +int id
+    +int sale_id
+    +Decimal amount
+    +str method
+    +str idempotency_key
+    +datetime created_at
+  }
+
+  %% --- Relacionamentos ---
+
+  Customer "1" --> "N" ImportantDate : important_dates
+  Customer "1" --> "N" Sale : vendas
+  Sale "1" --> "N" SaleBasket : baskets
+  Sale "1" --> "N" Payment : pagamentos
+  Sale "1" --> "N" SaleReopenHistory : reopen_histories
+  Sale "1" --> "N" SaleStockReservation : reservas
+  Sale "1" --> "N" SaleCancellationInspection : inspeções
+  SaleBasket "1" --> "N" SaleBasketItem : items
+  SaleBasket "1" --> "N" SaleCompositionHistory : composition_histories
+  SaleBasket "1" --> "N" SaleDeliveryHistory : delivery_histories
+  SaleBasketItem "N" --> "1" Product : product
+  SaleStockReservation "N" --> "1" Product : product
+  SaleCancellationInspection "N" --> "1" Product : product
+  SaleCancellationInspection "N" --> "0..1" InventoryMovement : reintegrated_movement
