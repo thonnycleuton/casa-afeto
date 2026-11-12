@@ -1,117 +1,114 @@
-usecaseDiagram
+usecase-beta
 
-    actor Operador
-    actor Administrador
+actor Operador("Operador")
+actor Administrador("Administrador")
 
-    note over Operador : "Acesso a todas as\nfuncionalidades operacionais"
-    note over Administrador : "Acesso a todas as\nfuncionalidades + gestão de usuários"
+note for Operador "Acesso a todas as\nfuncionalidades operacionais"
+note for Administrador "Acesso a todas as\nfuncionalidades + gestão de usuários"
 
-    Operador <.. Administrador : <<extends>>
+Administrador --|> Operador
 
-    package "Cestarium — Sistema de Gestão" {
+systemBoundary Cestarium("Cestarium — Sistema de Gestão")
+    %% Autenticação
+    CU01("Fazer login")
+    CU02("Fazer logout")
+    CU03("Consultar próprio perfil")
+    CU04("Recuperar senha")
 
-        %% Autenticação
-        usecase "Fazer login" as CU01
-        usecase "Fazer logout" as CU02
-        usecase "Consultar próprio perfil" as CU03
-        usecase "Recuperar senha" as CU04
+    %% Produtos
+    CU06("Gerenciar produtos")
+    CU10("Upload de imagem do produto")
 
-        %% Produtos
-        usecase "Gerenciar produtos" as CU06
-        usecase "Upload de imagem do produto" as CU10
+    %% Estoque
+    CU11("Consultar saldo de estoque")
+    CU12("Registrar entrada de estoque")
+    CU13("Registrar ajuste de estoque")
+    CU14("Consultar histórico de movimentações")
+    CU15("Consultar lotes de estoque")
+    CU16("Consultar alertas de vencimento")
+    CU17("Consultar lista de reposição")
 
-        %% Estoque
-        usecase "Consultar saldo de estoque" as CU11
-        usecase "Registrar entrada de estoque" as CU12
-        usecase "Registrar ajuste de estoque" as CU13
-        usecase "Consultar histórico de movimentações" as CU14
-        usecase "Consultar lotes de estoque" as CU15
-        usecase "Consultar alertas de vencimento" as CU16
-        usecase "Consultar lista de reposição" as CU17
+    %% Modelos de Cestas
+    CU18("Gerenciar modelos de cestas")
+    CU22("Gerenciar itens do modelo")
 
-        %% Modelos de Cestas
-        usecase "Gerenciar modelos de cestas" as CU18
-        usecase "Gerenciar itens do modelo" as CU22
+    %% Clientes
+    CU24("Gerenciar clientes")
+    CU28("Upload de imagem do cliente")
 
-        %% Clientes
-        usecase "Gerenciar clientes" as CU24
-        usecase "Upload de imagem do cliente" as CU28
+    %% Datas Importantes
+    CU29("Gerenciar datas importantes")
+    CU32("Consultar datas afetivas próximas")
 
-        %% Datas Importantes
-        usecase "Gerenciar datas importantes" as CU29
-        usecase "Consultar datas afetivas próximas" as CU32
+    %% Vendas
+    CU33("Gerenciar vendas")
+    CU35("Gerenciar cestas da venda")
+    CU40("Confirmar venda")
+    CU41("Preparar cestas")
+    CU43("Registrar entrega")
+    CU44("Reabrir venda")
+    CU45("Cancelar venda")
 
-        %% Vendas
-        usecase "Gerenciar vendas" as CU33
-        usecase "Gerenciar cestas da venda" as CU35
-        usecase "Confirmar venda" as CU40
-        usecase "Preparar cestas" as CU41
-        usecase "Registrar entrega" as CU43
-        usecase "Reabrir venda" as CU44
-        usecase "Cancelar venda" as CU45
+    %% Pagamentos
+    CU46("Registrar pagamento")
+    CU47("Consultar pagamentos")
 
-        %% Pagamentos
-        usecase "Registrar pagamento" as CU46
-        usecase "Consultar pagamentos" as CU47
+    %% Compras
+    CU52("Gerenciar compras")
+    CU57("Confirmar compra")
 
-        %% Compras
-        usecase "Gerenciar compras" as CU52
-        usecase "Confirmar compra" as CU57
+    %% OCR
+    CU59("Importar compra por OCR")
+    CU62("Revisar dados extraídos")
+    CU63("Confirmar importação")
 
-        %% OCR
-        usecase "Importar compra por OCR" as CU59
-        usecase "Revisar dados extraídos" as CU62
-        usecase "Confirmar importação" as CU63
+    %% Gestão de Usuários (admin only)
+    CU66("Gerenciar usuários")
+end
 
-        %% Gestão de Usuários (admin only)
-        usecase "Gerenciar usuários" as CU66
+%% Operador → casos de uso operacionais
+Operador --> CU01
+Operador --> CU02
+Operador --> CU03
+Operador --> CU04
 
-        %% --- Operador → casos de uso operacionais ---
+Operador --> CU06
+Operador --> CU10
 
-        Operador --> CU01
-        Operador --> CU02
-        Operador --> CU03
-        Operador --> CU04
+Operador --> CU11
+Operador --> CU12
+Operador --> CU13
+Operador --> CU14
+Operador --> CU15
+Operador --> CU16
+Operador --> CU17
 
-        Operador --> CU06
-        Operador --> CU10
+Operador --> CU18
+Operador --> CU22
 
-        Operador --> CU11
-        Operador --> CU12
-        Operador --> CU13
-        Operador --> CU14
-        Operador --> CU15
-        Operador --> CU16
-        Operador --> CU17
+Operador --> CU24
+Operador --> CU28
 
-        Operador --> CU18
-        Operador --> CU22
+Operador --> CU29
+Operador --> CU32
 
-        Operador --> CU24
-        Operador --> CU28
+Operador --> CU33
+Operador --> CU35
+Operador --> CU40
+Operador --> CU41
+Operador --> CU43
+Operador --> CU44
+Operador --> CU45
 
-        Operador --> CU29
-        Operador --> CU32
+Operador --> CU46
+Operador --> CU47
 
-        Operador --> CU33
-        Operador --> CU35
-        Operador --> CU40
-        Operador --> CU41
-        Operador --> CU43
-        Operador --> CU44
-        Operador --> CU45
+Operador --> CU52
+Operador --> CU57
 
-        Operador --> CU46
-        Operador --> CU47
+Operador --> CU59
+Operador --> CU62
+Operador --> CU63
 
-        Operador --> CU52
-        Operador --> CU57
-
-        Operador --> CU59
-        Operador --> CU62
-        Operador --> CU63
-
-        %% --- Administrador → exclusivo ---
-
-        Administrador --> CU66
-    }
+%% Administrador → exclusivo
+Administrador --> CU66
