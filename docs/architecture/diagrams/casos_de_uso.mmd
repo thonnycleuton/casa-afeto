@@ -1,0 +1,117 @@
+usecaseDiagram
+
+    actor Operador
+    actor Administrador
+
+    note over Operador : "Acesso a todas as\nfuncionalidades operacionais"
+    note over Administrador : "Acesso a todas as\nfuncionalidades + gestão de usuários"
+
+    Operador <.. Administrador : <<extends>>
+
+    package "Cestarium — Sistema de Gestão" {
+
+        %% Autenticação
+        usecase "Fazer login" as CU01
+        usecase "Fazer logout" as CU02
+        usecase "Consultar próprio perfil" as CU03
+        usecase "Recuperar senha" as CU04
+
+        %% Produtos
+        usecase "Gerenciar produtos" as CU06
+        usecase "Upload de imagem do produto" as CU10
+
+        %% Estoque
+        usecase "Consultar saldo de estoque" as CU11
+        usecase "Registrar entrada de estoque" as CU12
+        usecase "Registrar ajuste de estoque" as CU13
+        usecase "Consultar histórico de movimentações" as CU14
+        usecase "Consultar lotes de estoque" as CU15
+        usecase "Consultar alertas de vencimento" as CU16
+        usecase "Consultar lista de reposição" as CU17
+
+        %% Modelos de Cestas
+        usecase "Gerenciar modelos de cestas" as CU18
+        usecase "Gerenciar itens do modelo" as CU22
+
+        %% Clientes
+        usecase "Gerenciar clientes" as CU24
+        usecase "Upload de imagem do cliente" as CU28
+
+        %% Datas Importantes
+        usecase "Gerenciar datas importantes" as CU29
+        usecase "Consultar datas afetivas próximas" as CU32
+
+        %% Vendas
+        usecase "Gerenciar vendas" as CU33
+        usecase "Gerenciar cestas da venda" as CU35
+        usecase "Confirmar venda" as CU40
+        usecase "Preparar cestas" as CU41
+        usecase "Registrar entrega" as CU43
+        usecase "Reabrir venda" as CU44
+        usecase "Cancelar venda" as CU45
+
+        %% Pagamentos
+        usecase "Registrar pagamento" as CU46
+        usecase "Consultar pagamentos" as CU47
+
+        %% Compras
+        usecase "Gerenciar compras" as CU52
+        usecase "Confirmar compra" as CU57
+
+        %% OCR
+        usecase "Importar compra por OCR" as CU59
+        usecase "Revisar dados extraídos" as CU62
+        usecase "Confirmar importação" as CU63
+
+        %% Gestão de Usuários (admin only)
+        usecase "Gerenciar usuários" as CU66
+
+        %% --- Operador → casos de uso operacionais ---
+
+        Operador --> CU01
+        Operador --> CU02
+        Operador --> CU03
+        Operador --> CU04
+
+        Operador --> CU06
+        Operador --> CU10
+
+        Operador --> CU11
+        Operador --> CU12
+        Operador --> CU13
+        Operador --> CU14
+        Operador --> CU15
+        Operador --> CU16
+        Operador --> CU17
+
+        Operador --> CU18
+        Operador --> CU22
+
+        Operador --> CU24
+        Operador --> CU28
+
+        Operador --> CU29
+        Operador --> CU32
+
+        Operador --> CU33
+        Operador --> CU35
+        Operador --> CU40
+        Operador --> CU41
+        Operador --> CU43
+        Operador --> CU44
+        Operador --> CU45
+
+        Operador --> CU46
+        Operador --> CU47
+
+        Operador --> CU52
+        Operador --> CU57
+
+        Operador --> CU59
+        Operador --> CU62
+        Operador --> CU63
+
+        %% --- Administrador → exclusivo ---
+
+        Administrador --> CU66
+    }
