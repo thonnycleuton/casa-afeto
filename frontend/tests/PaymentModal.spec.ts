@@ -25,6 +25,55 @@ describe('PaymentModal', () => {
 
   beforeEach(() => {
     uuidCounter = 0
+    Object.defineProperty(global, 'crypto', {
+      value: {
+        randomUUID: mockUuid,
+      },
+      writable: true,
+    })
+  })
+
+  it('generates idempotency UUIDs when randomUUID is unavailable', async () => {
+    let randomValuesCalls = 0
+    Object.defineProperty(global, 'crypto', {
+      value: {
+        getRandomValues: (bytes: Uint8Array) => {
+          bytes.fill(++randomValuesCalls)
+          return bytes
+        },
+      },
+      writable: true,
+    })
+
+    const wrapper = mount(PaymentModal, {
+      props: { ...props },
+      global: {
+        stubs: {
+          BaseModal: {
+            props: ['title'],
+            template: '<div><h3>{{ title }}</h3><slot name="body" /><footer><slot name="footer" /></footer></div>',
+          },
+        },
+      },
+    })
+
+    const input = wrapper.find('input[type="text"]')
+    await input.setValue('50.00')
+    await wrapper.find('footer .btn.primary').trigger('click')
+    const firstPayload = wrapper.emitted('record')![0][0] as { idempotency_key: string }
+
+    expect(firstPayload.idempotency_key).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    )
+
+    ;(wrapper.vm as any).onRecordSuccess()
+    await wrapper.vm.$nextTick()
+    await input.setValue('50.00')
+    await wrapper.find('footer .btn.primary').trigger('click')
+    const secondPayload = wrapper.emitted('record')![1][0] as { idempotency_key: string }
+
+    expect(secondPayload.idempotency_key).not.toBe(firstPayload.idempotency_key)
+    expect(randomValuesCalls).toBe(2)
   })
 
   it('renders modal with payment hint showing remaining amount', () => {
