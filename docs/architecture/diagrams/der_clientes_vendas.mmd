@@ -1,0 +1,157 @@
+%% DER Completo — Clientes e Vendas
+%% Fonte: Modelos SQLAlchemy + Migrations Alembic (branch ocr-chat-gpt, commit d5f3dfd)
+%% Domínios: Clientes, Datas Importantes, Vendas, Cestas de Venda, Pagamentos, Históricos
+
+erDiagram
+
+  CUSTOMER {
+    int id PK
+    string name
+    string phone
+    string email
+    string notes
+    string image_url
+    string status "ACTIVE, INACTIVE"
+    datetime created_at
+    datetime updated_at
+  }
+
+  IMPORTANT_DATE {
+    int id PK
+    int customer_id FK
+    string description
+    bool recurring
+    int day
+    int month
+    date date_value
+    string status "ACTIVE, INACTIVE"
+    datetime created_at
+    datetime updated_at
+  }
+
+  SALE {
+    int id PK
+    int customer_id FK
+    string status "RASCUNHO, CONFIRMADA, EM PREPARAÇÃO, PRONTA, ENTREGUE, CANCELADA"
+    decimal total
+    datetime created_at
+    datetime updated_at
+  }
+
+  SALE_BASKET {
+    int id PK
+    int sale_id FK
+    string name
+    int origin_template_id FK_optional
+    decimal price
+    string recipient_name
+    string delivery_address
+    date delivery_date
+    string delivery_time_value
+    bool is_prepared
+    bool is_delivered
+    datetime created_at
+    datetime updated_at
+  }
+
+  SALE_BASKET_ITEM {
+    int id PK
+    int sale_basket_id FK
+    int product_id FK
+    decimal quantity
+  }
+
+  SALE_COMPOSITION_HISTORY {
+    int id PK
+    int sale_basket_id FK
+    json previous_items
+    json new_items
+    string operator_name
+    datetime created_at
+  }
+
+  SALE_REOPEN_HISTORY {
+    int id PK
+    int sale_id FK
+    string reason
+    string operator_name
+    datetime created_at
+  }
+
+  SALE_DELIVERY_HISTORY {
+    int id PK
+    int sale_basket_id FK
+    string operator_name
+    datetime delivered_at
+  }
+
+  SALE_STOCK_RESERVATION {
+    int id PK
+    int sale_id FK
+    int product_id FK
+    decimal current_quantity
+    decimal reserved_quantity
+    decimal consumed_quantity
+    string status "ACTIVE, RELEASED, CONSUMED"
+    datetime created_at
+    datetime updated_at
+  }
+
+  SALE_CANCELLATION_INSPECTION {
+    int id PK
+    int sale_id FK
+    int product_id FK
+    decimal consumed_quantity
+    decimal inspected_quantity
+    decimal reusable_quantity
+    string operator_name
+    datetime inspected_at
+    decimal reintegrated_quantity
+    int reintegrated_movement_id FK_optional
+    string status "PENDING, INSPECTED, REINTEGRATED, DISCARDED"
+  }
+
+  PAYMENT {
+    int id PK
+    int sale_id FK
+    decimal amount
+    string method "PIX, CARTAO"
+    string idempotency_key
+    datetime created_at
+  }
+
+  %% --- Relacionamentos ---
+
+  CUSTOMER ||--o{ IMPORTANT_DATE : "tem"
+  CUSTOMER ||--o{ SALE : "faz"
+
+  SALE ||--o{ SALE_BASKET : "contém"
+  SALE ||--o{ PAYMENT : "recebe"
+  SALE ||--o{ SALE_REOPEN_HISTORY : "registra"
+  SALE ||--o{ SALE_STOCK_RESERVATION : "reserva"
+  SALE ||--o{ SALE_CANCELLATION_INSPECTION : "inspeciona"
+
+  SALE_BASKET ||--o{ SALE_BASKET_ITEM : "itens"
+  SALE_BASKET ||--o{ SALE_COMPOSITION_HISTORY : "histórico composição"
+  SALE_BASKET ||--o{ SALE_DELIVERY_HISTORY : "histórico entrega"
+
+  SALE_STOCK_RESERVATION }|--|| PRODUCT : "produto reservado"
+  SALE_CANCELLATION_INSPECTION }|--|| PRODUCT : "produto inspecionado"
+  SALE_BASKET_ITEM }|--|| PRODUCT : "produto"
+
+  SALE_CANCELLATION_INSPECTION }o--o{ INVENTORY_MOVEMENT : "reintegração (opcional)"
+
+  %% Entidades referenciadas de outros domínios (definidas em outros DERs)
+  PRODUCT {
+    int id PK
+  }
+
+  INVENTORY_MOVEMENT {
+    int id PK
+  }
+
+  BASKET_TEMPLATE {
+    int id PK
+  }
+
+  SALE_BASKET }o--|| BASKET_TEMPLATE : "origem (opcional)"

@@ -1,0 +1,114 @@
+usecase-beta
+
+actor Operador("Operador")
+actor Administrador("Administrador")
+
+note for Operador "Acesso a todas as\nfuncionalidades operacionais"
+note for Administrador "Acesso a todas as\nfuncionalidades + gestão de usuários"
+
+Administrador --|> Operador
+
+systemBoundary Cestarium("Cestarium — Sistema de Gestão")
+    %% Autenticação
+    CU01("Fazer login")
+    CU02("Fazer logout")
+    CU03("Consultar próprio perfil")
+    CU04("Recuperar senha")
+
+    %% Produtos
+    CU06("Gerenciar produtos")
+    CU10("Upload de imagem do produto")
+
+    %% Estoque
+    CU11("Consultar saldo de estoque")
+    CU12("Registrar entrada de estoque")
+    CU13("Registrar ajuste de estoque")
+    CU14("Consultar histórico de movimentações")
+    CU15("Consultar lotes de estoque")
+    CU16("Consultar alertas de vencimento")
+    CU17("Consultar lista de reposição")
+
+    %% Modelos de Cestas
+    CU18("Gerenciar modelos de cestas")
+    CU22("Gerenciar itens do modelo")
+
+    %% Clientes
+    CU24("Gerenciar clientes")
+    CU28("Upload de imagem do cliente")
+
+    %% Datas Importantes
+    CU29("Gerenciar datas importantes")
+    CU32("Consultar datas afetivas próximas")
+
+    %% Vendas
+    CU33("Gerenciar vendas")
+    CU35("Gerenciar cestas da venda")
+    CU40("Confirmar venda")
+    CU41("Preparar cestas")
+    CU43("Registrar entrega")
+    CU44("Reabrir venda")
+    CU45("Cancelar venda")
+
+    %% Pagamentos
+    CU46("Registrar pagamento")
+    CU47("Consultar pagamentos")
+
+    %% Compras
+    CU52("Gerenciar compras")
+    CU57("Confirmar compra")
+
+    %% OCR
+    CU59("Importar compra por OCR")
+    CU62("Revisar dados extraídos")
+    CU63("Confirmar importação")
+
+    %% Gestão de Usuários (admin only)
+    CU66("Gerenciar usuários")
+end
+
+%% Operador → casos de uso operacionais
+Operador --> CU01
+Operador --> CU02
+Operador --> CU03
+Operador --> CU04
+
+Operador --> CU06
+Operador --> CU10
+
+Operador --> CU11
+Operador --> CU12
+Operador --> CU13
+Operador --> CU14
+Operador --> CU15
+Operador --> CU16
+Operador --> CU17
+
+Operador --> CU18
+Operador --> CU22
+
+Operador --> CU24
+Operador --> CU28
+
+Operador --> CU29
+Operador --> CU32
+
+Operador --> CU33
+Operador --> CU35
+Operador --> CU40
+Operador --> CU41
+Operador --> CU43
+Operador --> CU44
+Operador --> CU45
+
+Operador --> CU46
+Operador --> CU47
+
+Operador --> CU52
+Operador --> CU57
+
+Operador --> CU59
+Operador --> CU62
+Operador --> CU63
+
+%% Administrador → exclusivo
+Administrador --> CU66

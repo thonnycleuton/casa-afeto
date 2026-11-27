@@ -1,0 +1,65 @@
+%% DER Completo — Modelos de Cestas e Autenticação
+%% Fonte: Modelos SQLAlchemy + Migrations Alembic (branch ocr-chat-gpt, commit d5f3dfd)
+%% Domínios: Modelos de Cestas, Usuários, Tokens de Autenticação
+
+erDiagram
+
+  BASKET_TEMPLATE {
+    int id PK
+    string name
+    decimal price
+    string image_url
+    bool active
+    datetime created_at
+    datetime updated_at
+  }
+
+  BASKET_TEMPLATE_ITEM {
+    int id PK
+    int template_id FK
+    int product_id FK
+    decimal quantity
+  }
+
+  USER {
+    int id PK
+    string email
+    string password_hash
+    string full_name
+    string role "admin, operator"
+    bool is_active
+    datetime created_at
+    datetime updated_at
+  }
+
+  REFRESH_TOKEN {
+    int id PK
+    int user_id "ref_lógica_sem_FK"
+    string token_hash
+    datetime expires_at
+    bool is_revoked
+    datetime created_at
+  }
+
+  PASSWORD_RESET_TOKEN {
+    int id PK
+    int user_id "ref_lógica_sem_FK"
+    string token_hash
+    datetime expires_at
+    bool is_used
+    datetime created_at
+  }
+
+  %% --- Relacionamentos ---
+
+  BASKET_TEMPLATE ||--o{ BASKET_TEMPLATE_ITEM : "itens"
+  BASKET_TEMPLATE_ITEM }|--|| PRODUCT : "produto"
+
+  %% Referências lógicas (sem FK física) — linha tracejada
+  USER ||..o{ REFRESH_TOKEN : "user_id (ref. lógica)"
+  USER ||..o{ PASSWORD_RESET_TOKEN : "user_id (ref. lógica)"
+
+  %% Entidade referenciada de outro domínio (definida em der_produtos_estoque_compras)
+  PRODUCT {
+    int id PK
+  }

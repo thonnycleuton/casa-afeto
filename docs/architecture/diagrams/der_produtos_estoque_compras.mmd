@@ -1,0 +1,100 @@
+%% DER Completo — Produtos, Estoque e Compras
+%% Fonte: Modelos SQLAlchemy + Migrations Alembic (branch ocr-chat-gpt, commit d5f3dfd)
+%% Domínios: Produtos, Movimentações de Estoque, Lotes, Compras
+
+erDiagram
+
+  PRODUCT {
+    int id PK
+    string name
+    string base_unit "UN, KG, G, L, ML"
+    string image_url
+    decimal reference_price
+    decimal commercial_conversion_factor
+    bool active
+    datetime created_at
+    datetime updated_at
+  }
+
+  INVENTORY_MOVEMENT {
+    int id PK
+    int product_id FK
+    decimal quantity
+    decimal unit_cost
+    string type "ENTRY, ADJUSTMENT, OUTPUT"
+    int sale_id FK_optional
+    int purchase_id FK_optional
+    int batch_id FK_optional
+    datetime created_at
+  }
+
+  STOCK_BATCH {
+    int id PK
+    int product_id FK
+    int purchase_id FK_optional
+    int purchase_item_id "ref_lógica_sem_FK"
+    decimal quantity_original
+    decimal quantity_remaining
+    decimal unit_cost
+    string status "ACTIVE, EXHAUSTED"
+    date expiry_date
+    datetime created_at
+  }
+
+  PURCHASE {
+    int id PK
+    datetime purchased_at
+    datetime created_at
+    string access_key
+    string status "DRAFT, CONFIRMED"
+    string supplier_name
+    string cnpj
+    string invoice_number
+    string document_path
+  }
+
+  PURCHASE_ITEM {
+    int id PK
+    int purchase_id FK
+    int product_id FK
+    string commercial_unit
+    decimal conversion_factor
+    decimal commercial_quantity
+    decimal commercial_unit_price
+    date expiry_date
+    json item_discounts
+  }
+
+  PURCHASE_DOCUMENT_DISCOUNT {
+    int id PK
+    int purchase_id FK
+    decimal value
+    string nature
+    string description
+  }
+
+  %% --- Relacionamentos ---
+
+  PRODUCT ||--o{ INVENTORY_MOVEMENT : "movimenta"
+  PRODUCT ||--o{ STOCK_BATCH : "lotes"
+  PRODUCT ||--o{ PURCHASE_ITEM : "compra"
+
+  PURCHASE ||--o{ PURCHASE_ITEM : "itens"
+  PURCHASE ||--o{ PURCHASE_DOCUMENT_DISCOUNT : "descontos"
+  PURCHASE ||--o{ STOCK_BATCH : "lotes"
+  PURCHASE ||--o{ INVENTORY_MOVEMENT : "movimentações"
+
+  STOCK_BATCH ||--o{ INVENTORY_MOVEMENT : "movimentações"
+
+  %% FKs opcionais de inventory_movements (representadas separadamente)
+  INVENTORY_MOVEMENT }o--|| SALE : "venda (opcional)"
+  INVENTORY_MOVEMENT }o--|| PURCHASE : "compra (opcional)"
+  INVENTORY_MOVEMENT }o--|| STOCK_BATCH : "lote (opcional)"
+
+  %% Referência lógica (sem FK física) — linha tracejada
+  STOCK_BATCH }|..|{ PURCHASE_ITEM : "purchase_item_id (ref. lógica)"
+
+  %% Entidade referenciada de outro domínio (definida em der_clientes_vendas)
+  SALE {
+    int id PK
+  }

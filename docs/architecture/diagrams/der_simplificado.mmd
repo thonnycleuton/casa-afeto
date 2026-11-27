@@ -1,0 +1,48 @@
+%% DER Simplificado — Visão geral do sistema Cestarium
+%% Fonte: Modelos SQLAlchemy + Migrations Alembic (branch ocr-chat-gpt, commit d5f3dfd)
+%% 22 tabelas distribuídas em 7 domínios
+
+erDiagram
+
+  CUSTOMER ||--o{ IMPORTANT_DATE : "tem"
+  CUSTOMER ||--o{ SALE : "faz"
+
+  SALE ||--o{ SALE_BASKET : "contém"
+  SALE ||--o{ PAYMENT : "recebe"
+  SALE ||--o{ SALE_REOPEN_HISTORY : "registra"
+  SALE ||--o{ SALE_STOCK_RESERVATION : "reserva"
+  SALE ||--o{ SALE_CANCELLATION_INSPECTION : "inspeciona"
+
+  SALE_BASKET ||--o{ SALE_BASKET_ITEM : "itens"
+  SALE_BASKET ||--o{ SALE_COMPOSITION_HISTORY : "histórico composição"
+  SALE_BASKET ||--o{ SALE_DELIVERY_HISTORY : "histórico entrega"
+  SALE_BASKET }o--|| BASKET_TEMPLATE : "origem (opcional)"
+
+  PRODUCT ||--o{ SALE_BASKET_ITEM : "compõe"
+  PRODUCT ||--o{ INVENTORY_MOVEMENT : "movimenta"
+  PRODUCT ||--o{ STOCK_BATCH : "lotes"
+  PRODUCT ||--o{ BASKET_TEMPLATE_ITEM : "modelo item"
+  PRODUCT ||--o{ PURCHASE_ITEM : "compra"
+  PRODUCT ||--o{ SALE_STOCK_RESERVATION : "reserva"
+  PRODUCT ||--o{ SALE_CANCELLATION_INSPECTION : "inspeciona"
+
+  BASKET_TEMPLATE ||--o{ BASKET_TEMPLATE_ITEM : "itens"
+
+  PURCHASE ||--o{ PURCHASE_ITEM : "itens"
+  PURCHASE ||--o{ PURCHASE_DOCUMENT_DISCOUNT : "descontos"
+
+  PURCHASE ||--o{ STOCK_BATCH : "lotes"
+  PURCHASE ||--o{ INVENTORY_MOVEMENT : "movimentações"
+
+  STOCK_BATCH ||--o{ INVENTORY_MOVEMENT : "movimentações"
+
+  INVENTORY_MOVEMENT }o--|| SALE : "venda (opcional)"
+  INVENTORY_MOVEMENT }o--|| PURCHASE : "compra (opcional)"
+  INVENTORY_MOVEMENT }o--|| STOCK_BATCH : "lote (opcional)"
+  USER ||..o{ REFRESH_TOKEN : "possui (ref. lógica)"
+  USER ||..o{ PASSWORD_RESET_TOKEN : "possui (ref. lógica)"
+
+  SALE_CANCELLATION_INSPECTION }o--o{ INVENTORY_MOVEMENT : "movimento reintegração (opcional)"
+
+  %% Referências lógicas (sem FK física) — linha tracejada
+  STOCK_BATCH }|..|{ PURCHASE_ITEM : "purchase_item_id (ref. lógica)"

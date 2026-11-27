@@ -1,0 +1,98 @@
+%% UML de Classes — Produtos, Estoque e Compras
+%% Fonte: Modelos SQLAlchemy (branch ocr-chat-gpt, commit d5f3dfd)
+%% Domínios: Produtos, Movimentações de Estoque, Lotes, Compras
+%% Sem métodos — apenas atributos conforme implementação
+
+classDiagram
+
+  class Product {
+    +int id
+    +str name
+    +str base_unit
+    +str | None image_url
+    +Decimal | None reference_price
+    +Decimal | None commercial_conversion_factor
+    +bool active
+    +datetime created_at
+    +datetime updated_at
+    +list[InventoryMovement] movements
+  }
+
+  class InventoryMovement {
+    +int id
+    +int product_id
+    +Decimal quantity
+    +Decimal | None unit_cost
+    +str type
+    +int | None sale_id
+    +int | None purchase_id
+    +int | None batch_id
+    +datetime created_at
+    +Product product
+    +StockBatch | None batch
+  }
+
+  class StockBatch {
+    +int id
+    +int product_id
+    +int | None purchase_id
+    +int | None purchase_item_id
+    +Decimal quantity_original
+    +Decimal quantity_remaining
+    +Decimal | None unit_cost
+    +str status
+    +date | None expiry_date
+    +datetime created_at
+    +list[InventoryMovement] movements
+  }
+
+  class Purchase {
+    +int id
+    +datetime purchased_at
+    +datetime created_at
+    +str | None access_key
+    +str status
+    +str | None supplier_name
+    +str | None cnpj
+    +str | None invoice_number
+    +str | None document_path
+    +list[PurchaseItem] items
+    +list[PurchaseDocumentDiscount] document_discounts
+  }
+
+  class PurchaseItem {
+    +int id
+    +int purchase_id
+    +int product_id
+    +str | None commercial_unit
+    +Decimal conversion_factor
+    +Decimal commercial_quantity
+    +Decimal commercial_unit_price
+    +date | None expiry_date
+    +list[dict] | None item_discounts
+    +Purchase purchase
+  }
+
+  class PurchaseDocumentDiscount {
+    +int id
+    +int purchase_id
+    +Decimal value
+    +str | None nature
+    +str | None description
+    +Purchase purchase
+  }
+
+  %% --- Relacionamentos ---
+
+  Product "1" --> "N" InventoryMovement : movements
+  Product "1" --> "N" StockBatch : lotes
+  Product "1" --> "N" PurchaseItem : compra
+  Purchase "1" --> "N" PurchaseItem : items
+  Purchase "1" --> "N" PurchaseDocumentDiscount : document_discounts
+  Purchase "1" --> "N" StockBatch : lotes
+  Purchase "1" --> "N" InventoryMovement : movimentações
+  StockBatch "1" --> "N" InventoryMovement : movements
+  InventoryMovement "N" --> "0..1" Sale : sale (FK opcional)
+  InventoryMovement "N" --> "0..1" Purchase : purchase (FK opcional)
+  InventoryMovement "N" --> "0..1" StockBatch : batch (FK opcional)
+  StockBatch "N" ..> "1" PurchaseItem : purchase_item_id (ref. lógica)
